@@ -5,6 +5,7 @@
     <title>三上雅人のミク活</title>
     <link rel="stylesheet" href="style.css">
     <script src="toc.js" defer></script>
+    <script src="popup.js" defer></script>
   </head>
   <body>
   <header>
@@ -80,11 +81,14 @@
           <td>幕張メッセ</td>
           <td>参加</td>
         </tr>
-        <tr>
+        <tr class="popup-row">
           <th>初音ミク「マジカルミライ 2019」TOKYO</th>
           <td>令和元年8月30日(金)～9月1日(日)</td>
           <td>幕張メッセ</td>
-          <td><span class="hover-expand">この年の4月5日にwowakaさんが急逝。ライブでも追悼のセットリストが組まれ、特別演出がなされた。会場内は wowaka コールに包まれ、流れる涙は悲しみに任せ、想いよ届けと祈るようにペンライトを振った。</span></td>
+          <td>
+            wowakaさん急逝...
+            <span class="full-memo" hidden>この年の4月5日にwowakaさんが急逝。ライブでも追悼のセットリストが組まれ、特別演出がなされた。会場内は wowaka コールに包まれ、流れる涙は悲しみに任せ、想いよ届けと祈るようにペンライトを振った。</span>
+          </td>
         </tr>
         <tr>
           <th>初音ミク「マジカルミライ 2020」TOKYO</th>
@@ -709,5 +713,20 @@
       <p>執筆中</p>
   </main>
   </div> <!-- class container -->
+
+  <!-- ポップアップウィンドウ本体 -->
+  <dialog id="row-modal">
+    <div class="modal-inner">
+      <h4 id="modal-title"></h4>
+      <p><strong>開催日：</strong><span id="modal-date"></span></p>
+      <p><strong>開催会場：</strong><span id="modal-venue"></span></p>
+      <hr>
+      <p id="modal-memo"></p>
+      <div class="modal-footer">
+        <button type="button" id="modal-close">閉じる</button>
+      </div>
+    </div>
+  </dialog>
+
   </body>
 </html>

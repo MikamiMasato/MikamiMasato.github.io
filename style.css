@@ -142,19 +142,47 @@ th, td {
   }
 }
 
-/* 通常時は約10文字分だけ表示し、末尾を「…」にする */
-.hover-expand {
-  display: inline-block;
-  max-width: 11em;       /* 10文字＋「…」が収まる幅 */
-  white-space: nowrap;   /* 折り返しを禁止 */
-  overflow: hidden;      /* はみ出た部分を隠す */
-  text-overflow: ellipsis; /* 隠れた部分を「…」で表示 */
-  vertical-align: bottom;
-  cursor: pointer;       /* クリック・ホバーできることが分かりやすいように指カーソルに */
+/* クリックできる行の見た目 */
+.popup-row {
+  cursor: pointer;
 }
 
-/* マウスカーソルが乗ったときに全文を表示する */
-.hover-expand:hover {
-  max-width: none;       /* 幅の制限を解除 */
-  white-space: normal;   /* 通常の折り返しに戻す */
+/* マウスを乗せたときに行全体の背景色を少し変えて分かりやすくする */
+.popup-row:hover {
+  background-color: #f0f7ff;
+}
+
+/* ポップアップウィンドウ本体 */
+#row-modal {
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  max-width: 550px;
+  width: 90%;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* ポップアップ表示時の背景（暗くする） */
+#row-modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal-inner {
+  padding: 20px 24px;
+  line-height: 1.7;
+}
+
+.modal-inner h4 {
+  margin-top: 0;
+  font-size: 1.2em;
+}
+
+.modal-footer {
+  text-align: right;
+  margin-top: 16px;
+}
+
+#modal-close {
+  padding: 6px 16px;
+  cursor: pointer;
 }
