@@ -141,3 +141,20 @@ th, td {
     max-height: none;
   }
 }
+
+/* 通常時は約10文字分だけ表示し、末尾を「…」にする */
+.hover-expand {
+  display: inline-block;
+  max-width: 11em;       /* 10文字＋「…」が収まる幅 */
+  white-space: nowrap;   /* 折り返しを禁止 */
+  overflow: hidden;      /* はみ出た部分を隠す */
+  text-overflow: ellipsis; /* 隠れた部分を「…」で表示 */
+  vertical-align: bottom;
+  cursor: pointer;       /* クリック・ホバーできることが分かりやすいように指カーソルに */
+}
+
+/* マウスカーソルが乗ったときに全文を表示する */
+.hover-expand:hover {
+  max-width: none;       /* 幅の制限を解除 */
+  white-space: normal;   /* 通常の折り返しに戻す */
+}
