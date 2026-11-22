@@ -19,9 +19,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const memoCell = cells[3];
     const fullMemoText = memoCell.textContent.trim(); // 元の全文を記憶しておく
 
-    // メモが10文字より長い場合は、表の上では10文字＋「…」に省略表示する
+    // メモが10文字より長い場合は、表の上では10文字＋「... ⊞」に省略表示する
     if (fullMemoText.length > 10) {
-      memoCell.textContent = fullMemoText.slice(0, 10) + '…';
+      memoCell.textContent = fullMemoText.slice(0, 10) + '... ⊞';
     }
 
     // 行がクリックされたときの処理
