@@ -1,47 +1,105 @@
+/**
+ * popup.js
+ * クラス名 "popup-table" がついた表の各行をクリックしたとき、
+ * 行の内容をポップアップ（モーダルウィンドウ）で全文表示するスクリプト
+ */
+
+// HTMLの読み込みと解析がすべて完了してから処理を実行する
 document.addEventListener('DOMContentLoaded', () => {
-  const modal = document.getElementById('row-modal');
-  const closeBtn = document.getElementById('modal-close');
-  const table = document.getElementById('magical-mirai-table');
+  // ポップアップ表示に必要なHTML要素を取得する
+  const modal = document.getElementById('row-modal');         // ポップアップ本体（<dialog>）
+  const closeBtn = document.getElementById('modal-close');    // 「閉じる」ボタン
+  const tables = document.querySelectorAll('.popup-table');   // 対象となるすべての表
 
-  // ポップアップ用の要素がないページでエラーにならないようにする安全対策
-  if (!modal || !closeBtn || !table) return;
+  // 必要な要素がページ内に1つでも欠けていれば、エラーを防ぐため処理を中断する
+  if (!modal || !closeBtn || tables.length === 0) return;
 
-  // 表の中のすべての行（tr）を取得し、1行目（見出し行）を除外する
-  const rows = Array.from(table.querySelectorAll('tr')).slice(1);
+  // 取得したすべての対象テーブル（.popup-table）に対して1つずつ設定を行う
+  tables.forEach(table => {
+    // 表の中のすべての行（<tr>）を配列として取得する
+    const allRows = Array.from(table.querySelectorAll('tr'));
+    // 1行目（見出し）しかなくデータ行が存在しない表はスキップする
+    if (allRows.length < 2) return;
 
-  rows.forEach(row => {
-    const cells = row.querySelectorAll('th, td'); // 行内のセルを順に取得
-    if (cells.length < 4) return; // 列が足りない行（追記用行など）はスキップ
+    // 1行目（allRows[0]）の各セルから見出し名を取り出して配列にする
+    // 例：["名称", "開催日", "開催会場", "メモ"]
+    const headers = Array.from(allRows[0].querySelectorAll('th, td')).map(cell => cell.textContent.trim());
 
-    // クリックできる行用のクラスを自動付与
-    row.classList.add('popup-row');
+    // 一番右端の列を「メモ欄」とみなすため、その列番号（インデックス）を計算する
+    // ※配列の番号は0から始まるため、「全体の列数 - 1」が最後の列になる
+    const memoColIndex = headers.length - 1;
 
-    const memoCell = cells[3];
-    const fullMemoText = memoCell.textContent.trim(); // 元の全文を記憶しておく
+    // slice(1) で1行目（見出し行）を除外し、2行目以降のデータ行だけをループ処理する
+    allRows.slice(1).forEach(row => {
+      // その行に含まれるすべてのセル（<th> と <td>）を取得する
+      const cells = row.querySelectorAll('th, td');
 
-    // メモが10文字より長い場合は、表の上では10文字＋「... ⊞」に省略表示する
-    if (fullMemoText.length > 10) {
-      memoCell.textContent = fullMemoText.slice(0, 10) + '... ⊞';
-    }
+      // 見出し行と列数が一致しない行は処理をスキップする
+      // （例：<td colspan="4">他多数(追って追記)</td> のような結合行を除外するため）
+      if (cells.length !== headers.length) return;
 
-    // 行がクリックされたときの処理
-    row.addEventListener('click', (e) => {
-      // 行の中にリンク（<a>タグ）があり、そこをクリックした場合はリンク移動を優先する
-      if (e.target.closest('a')) return;
+      // CSSでカーソルを指マークにしたり、ホバー時に背景色を変えたりするためのクラスを付与
+      row.classList.add('popup-row');
 
-      document.getElementById('modal-title').textContent = cells[0].textContent;
-      document.getElementById('modal-date').textContent = cells[1].textContent;
-      document.getElementById('modal-venue').textContent = cells[2].textContent;
-      document.getElementById('modal-memo').textContent = fullMemoText; // 記憶していた全文を表示
+      // --- メモ欄の省略表示の準備 ---
+      const memoCell = cells[memoColIndex];
+      const fullMemoHTML = memoCell.innerHTML.trim(); // リンク(<a>)などのタグも含めた元のHTMLを保存
+      const fullMemoText = memoCell.textContent.trim(); // タグを除いた純粋な文字だけを保存
 
-      modal.showModal(); // ポップアップを表示
+      // メモ欄にリンク(<a>)が含まれておらず、かつ文字数が10文字より長い場合のみ
+      // 表の上では10文字＋「... ⊞」に省略表示する
+      // （リンクが含まれる場合に文字を途中で切ると、HTMLタグが壊れるのを防ぐため）
+      if (!memoCell.querySelector('a') && fullMemoText.length > 10) {
+        memoCell.textContent = fullMemoText.slice(0, 10) + '... ⊞';
+      }
+
+      // --- 行がクリックされたときのイベント設定 ---
+      row.addEventListener('click', (e) => {
+        // クリックされた場所（e.target）がリンク（<a>タグ）またはその内側だった場合、
+        // ポップアップは開かず、通常のリンク移動を優先させる
+        if (e.target.closest('a')) return;
+
+        // 1. ポップアップのタイトルに、1列目（cells[0]）の内容をセットする
+        // （超歌舞伎の<ruby>タグなどをそのまま活かすため innerHTML を使用）
+        document.getElementById('modal-title').innerHTML = cells[0].innerHTML;
+
+        // 2. 2列目 ～ メモ欄の1つ前の列までを「見出し名：内容」の形で動的に生成する
+        const detailsContainer = document.getElementById('modal-details');
+        detailsContainer.innerHTML = ''; // 前回開いたときの内容をリセット（空にする）
+
+        for (let i = 1; i < memoColIndex; i++) {
+          const p = document.createElement('p');       // 1項目分の段落 <p> を作成
+          const strong = document.createElement('strong'); // 見出し用の太字 <strong> を作成
+
+          // 見出しが空欄でない場合のみ「見出し名：」を太字で追加する
+          if (headers[i]) {
+            strong.textContent = headers[i] + '：';
+            p.appendChild(strong);
+          }
+
+          // セルの中身（開催日や会場名など）を段落の後ろに追加する
+          p.append(cells[i].textContent.trim());
+          // 完成した <p> 要素をポップアップ内の詳細エリアに追加する
+          detailsContainer.appendChild(p);
+        }
+
+        // 3. ポップアップ下部のメモ欄に、省略前の全文（タグ込み）をセットする
+        document.getElementById('modal-memo').innerHTML = fullMemoHTML;
+
+        // 4. ポップアップをモーダルウィンドウ（背景暗転＋最前面）として画面に表示する
+        modal.showModal();
+      });
     });
   });
 
-  // 「閉じる」ボタンで閉じる
+  // --- ポップアップを閉じる処理 ---
+
+  // 「閉じる」ボタンがクリックされたらポップアップを閉じる
   closeBtn.addEventListener('click', () => modal.close());
 
-  // ポップアップの外側（暗い背景）をクリックしても閉じる
+  // ポップアップの外側（暗くなっている背景部分）がクリックされたときも閉じる
+  // ※<dialog>要素では、枠内をクリックすると内側のdiv等が e.target になり、
+  //   枠外の背景をクリックしたときだけ dialog 自体が e.target になる仕組みを利用している
   modal.addEventListener('click', (e) => {
     if (e.target === modal) modal.close();
   });
