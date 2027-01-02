@@ -43,13 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // --- メモ欄の省略表示の準備 ---
       const memoCell = cells[memoColIndex];
-      const fullMemoHTML = memoCell.innerHTML.trim(); // リンク(<a>)などのタグも含めた元のHTMLを保存
-      const fullMemoText = memoCell.textContent.trim(); // タグを除いた純粋な文字だけを保存
+      const fullMemoHTML = memoCell.innerHTML.trim();   // リンク(<a>)などのタグも含めた元のHTMLを保存（ポップアップ用）
+      const fullMemoText = memoCell.textContent.trim(); // タグ（<a>等）を取り除いた純粋な文字だけを保存
 
-      // メモ欄にリンク(<a>)が含まれておらず、かつ文字数が10文字より長い場合のみ
-      // 表の上では10文字＋「... ⊞」に省略表示する
-      // （リンクが含まれる場合に文字を途中で切ると、HTMLタグが壊れるのを防ぐため）
-      if (!memoCell.querySelector('a') && fullMemoText.length > 10) {
+      // リンクの有無にかかわらず、文字数が10文字より多いの場合は省略表示にする
+      // ※memoCell.textContent に代入することで、元の <a> タグは自動的に取り除かれ、ただのテキストになる
+      if (fullMemoText.length > 10) {
         memoCell.textContent = fullMemoText.slice(0, 10) + '... ⊞';
       }
 
@@ -57,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.addEventListener('click', (e) => {
         // クリックされた場所（e.target）がリンク（<a>タグ）またはその内側だった場合、
         // ポップアップは開かず、通常のリンク移動を優先させる
+        // （※10文字未満の短いリンクが表の中に残っているケースに備えて残しています）
         if (e.target.closest('a')) return;
 
         // 1. ポップアップのタイトルに、1列目（cells[0]）の内容をセットする
@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
           detailsContainer.appendChild(p);
         }
 
-        // 3. ポップアップ下部のメモ欄に、省略前の全文（タグ込み）をセットする
+        // 3. ポップアップ下部のメモ欄に、省略前の全文（<a>リンク等のHTMLタグ込み）をセットする
         document.getElementById('modal-memo').innerHTML = fullMemoHTML;
 
         // 4. ポップアップをモーダルウィンドウ（背景暗転＋最前面）として画面に表示する
